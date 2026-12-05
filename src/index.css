@@ -1,17 +1,65 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", "DM Sans", Inter, system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "DM Sans", Inter, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Dark Slate & Olive Culinary Palette */
+  --color-canvas: #000000;
+  --color-hero: #0f1212;
+  --color-surface: #111412;
+  --color-surface-elevated: #171b18;
+  --color-input: #0a0c0b;
+  --color-tooltip: #161a17;
+
+  --color-hairline: #242925;
+  --color-divider: #1f2420;
+  --color-row-divider: #1e231f;
+  --color-input-border: #282e29;
+  --color-secondary-border: #2e342f;
+  --color-tooltip-border: #2d332e;
+
+  --color-olive: #728538;
+  --color-olive-hover: #849942;
+  --color-olive-active: #5e6e2e;
+  --color-olive-bright: #8fa844;
+
+  --color-caution: #e5a924;
+  --color-roasted: #d44732;
+
+  --color-ink-primary: #ffffff;
+  --color-ink-secondary: #a6aba7;
+  --color-ink-muted: #6f7571;
+}
+
+:root {
+  --sc-canvas: #000000;
+  --sc-hero: #0f1212;
+  --sc-surface: #111412;
+  --sc-surface-elevated: #171b18;
+  --sc-input: #0a0c0b;
+  --sc-border: #242925;
+  --sc-divider: #1f2420;
+  --sc-olive: #728538;
+  --sc-olive-hover: #849942;
+  --sc-olive-active: #5e6e2e;
+  --sc-olive-bright: #8fa844;
+  --sc-gold: #e5a924;
+  --sc-red: #d44732;
+  --sc-text: #ffffff;
+  --sc-text-secondary: #a6aba7;
+  --sc-text-muted: #6f7571;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0b101b;
-    color: #f1f5f9;
+    background-color: var(--sc-canvas);
+    color: var(--sc-text);
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
 
   h1, h2, h3, h4 {
@@ -24,26 +72,38 @@
   }
 }
 
-/* Custom sleek range slider for dark mode */
+/* Olive accent range slider */
 input[type="range"] {
-  accent-color: #f59e0b;
+  accent-color: #728538;
 }
 
-/* Subtle dark scrollbars */
+/* Native date input calendar icon visibility on pure dark input */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) sepia(0.1) saturate(0.5);
+  cursor: pointer;
+}
+
+/* Native select dark dropdown options */
+select option {
+  background-color: #0a0c0b;
+  color: #ffffff;
+}
+
+/* Subtle charcoal scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b101b;
+  background: #000000;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #243047;
+  background: #242925;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334361;
+  background: #728538;
 }

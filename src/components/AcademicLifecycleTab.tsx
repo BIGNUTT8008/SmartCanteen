@@ -122,24 +122,27 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
   return (
     <div className="space-y-6">
       {/* Header + Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-800/80">
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-50">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#1F2420]">
+        <div className="space-y-1.5">
+          <span className="inline-block rounded-md bg-[#728538]/20 border border-[#728538]/40 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]">
+            365-Day Analytics
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-white">
             Academic Lifecycle &amp; Karnataka Holiday Explorer
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400">
+          </h2>
+          <p className="text-xs sm:text-sm text-[#A6ABA7]">
             365-day trajectory of semester attendance index, daily canteen footfall, festival closures, and bridge-day spillovers.
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#111827] border border-slate-800 rounded-lg self-start lg:self-auto">
+        <div className="flex items-center gap-1 p-1 bg-[#111412] border border-[#242925] rounded-full self-start lg:self-auto">
           <button
             type="button"
             onClick={() => setViewMode('attendance')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-full transition-colors whitespace-nowrap cursor-pointer ${
               viewMode === 'attendance'
-                ? 'bg-amber-500 text-slate-950 font-semibold'
-                : 'text-slate-400 hover:text-slate-100'
+                ? 'bg-[#728538] text-white'
+                : 'text-[#A6ABA7] hover:text-white'
             }`}
           >
             Footfall &amp; Attendance
@@ -147,10 +150,10 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
           <button
             type="button"
             onClick={() => setViewMode('slots')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-full transition-colors whitespace-nowrap cursor-pointer ${
               viewMode === 'slots'
-                ? 'bg-amber-500 text-slate-950 font-semibold'
-                : 'text-slate-400 hover:text-slate-100'
+                ? 'bg-[#728538] text-white'
+                : 'text-[#A6ABA7] hover:text-white'
             }`}
           >
             Breakfast / Lunch / Snacks
@@ -159,14 +162,14 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
       </div>
 
       {/* Phase Filter Bar */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setSelectedPhase('ALL')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+          className={`px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors whitespace-nowrap cursor-pointer ${
             selectedPhase === 'ALL'
-              ? 'bg-amber-500/15 border-amber-500/60 text-amber-200'
-              : 'bg-[#111827] border-slate-800 text-slate-400 hover:text-slate-200'
+              ? 'bg-[#728538] border-[#728538] text-white'
+              : 'bg-transparent border-[#2E342F] text-[#A6ABA7] hover:text-white hover:border-[#728538]/60'
           }`}
         >
           Full 365 Days
@@ -176,10 +179,10 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
             key={phase}
             type="button"
             onClick={() => setSelectedPhase(phase)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors whitespace-nowrap cursor-pointer ${
               selectedPhase === phase
-                ? 'bg-amber-500/15 border-amber-500/60 text-amber-200'
-                : 'bg-[#111827] border-slate-800 text-slate-400 hover:text-slate-200'
+                ? 'bg-[#728538] border-[#728538] text-white'
+                : 'bg-transparent border-[#2E342F] text-[#A6ABA7] hover:text-white hover:border-[#728538]/60'
             }`}
           >
             {ACADEMIC_PHASE_LABELS[phase]}
@@ -190,47 +193,47 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
       {/* 365-Day Interactive Timeline Chart */}
       <section
         data-source={csvTimeline ? 'csv' : 'fallback'}
-        className="bg-[#111827] border border-slate-800 rounded-xl p-5 space-y-4"
+        className="bg-[#111412] border border-[#242925] rounded-xl p-5 space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-slate-100">
+            <h3 className="text-sm font-semibold text-white">
               {selectedPhase === 'ALL'
                 ? `Full-Year Campus Footfall & Attendance Curve (${rangeLabel})`
                 : `${ACADEMIC_PHASE_LABELS[selectedPhase]} Window (${filteredTimeline.length} days)`}
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Hover any day to inspect weather, holiday markers, and meal-slot footfalls. Key Karnataka festivals marked in crimson.
+            </h3>
+            <p className="text-xs text-[#A6ABA7] mt-0.5">
+              Hover any day to inspect weather, holiday markers, and meal-slot footfalls. Key Karnataka festivals marked in roasted red.
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-slate-400 shrink-0">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#A6ABA7] shrink-0">
             {viewMode === 'attendance' ? (
               <>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-sky-400/70" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#728538]" aria-hidden="true" />
                   Daily Footfall
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-0.5 bg-amber-400" aria-hidden="true" />
+                  <span className="w-2.5 h-0.5 bg-[#E5A924]" aria-hidden="true" />
                   Attendance Index
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#D44732]" aria-hidden="true" />
                   Karnataka Holiday
                 </span>
               </>
             ) : (
               <>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-amber-400" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#728538]" aria-hidden="true" />
                   Lunch
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#E5A924]" aria-hidden="true" />
                   Snacks
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-sky-400" aria-hidden="true" />
+                  <span className="w-2.5 h-2.5 rounded-sm bg-[#6B7280]" aria-hidden="true" />
                   Breakfast
                 </span>
               </>
@@ -244,17 +247,17 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
               data={filteredTimeline}
               margin={{ top: 14, right: 16, left: 4, bottom: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1F2420" vertical={false} />
               <XAxis
                 dataKey="monthLabel"
                 minTickGap={28}
-                tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                axisLine={{ stroke: '#334155' }}
+                tick={{ fill: '#A6ABA7', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                axisLine={{ stroke: '#242925' }}
                 tickLine={false}
               />
               <YAxis
                 yAxisId="left"
-                tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                tick={{ fill: '#A6ABA7', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                 axisLine={false}
                 tickLine={false}
               />
@@ -263,7 +266,7 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                   yAxisId="right"
                   orientation="right"
                   domain={[0.3, 1.15]}
-                  tick={{ fill: '#F59E0B', fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                  tick={{ fill: '#E5A924', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                   axisLine={false}
                   tickLine={false}
                   tickFormatter={(v) => `${Number(v).toFixed(2)}x`}
@@ -274,39 +277,39 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                   if (!active || !payload || !payload.length) return null;
                   const pt = payload[0].payload as DailyTimelinePoint;
                   return (
-                    <div className="bg-[#0F172A] border border-slate-700 rounded-lg p-3 text-xs space-y-1.5 shadow-xl max-w-[260px]">
+                    <div className="bg-[#161A17] border border-[#2D332E] rounded-lg p-3 text-xs space-y-1.5 max-w-[260px]">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono font-semibold text-slate-100">
+                        <span className="font-mono font-semibold text-white">
                           {pt.date} ({pt.dayOfWeek.slice(0, 3)})
                         </span>
-                        <span className="text-amber-400 font-mono tabular-nums">
+                        <span className="text-[#E5A924] font-mono tabular-nums">
                           {pt.semesterAttendanceIndex.toFixed(2)}x
                         </span>
                       </div>
-                      <p className="text-slate-300">
+                      <p className="text-[#A6ABA7]">
                         {ACADEMIC_PHASE_LABELS[pt.academicPhase]} · {pt.weather} ({pt.temperatureC}°C)
                       </p>
                       {pt.holidayName !== 'None' && (
-                        <p className="text-rose-400 font-medium">Holiday: {pt.holidayName}</p>
+                        <p className="text-[#D44732] font-medium">Holiday: {pt.holidayName}</p>
                       )}
                       {pt.isBridgeOrPreHoliday && pt.holidayName === 'None' && (
-                        <p className="text-amber-300 font-medium">Pre-Holiday / Bridge Travel Day</p>
+                        <p className="text-[#E5A924] font-medium">Pre-Holiday / Bridge Travel Day</p>
                       )}
                       {pt.eventScale !== 'None' && (
-                        <p className="text-emerald-400 font-medium">Campus Event: {pt.eventScale}</p>
+                        <p className="text-[#8FA844] font-medium">Campus Event: {pt.eventScale}</p>
                       )}
-                      <div className="pt-1.5 border-t border-slate-800 grid grid-cols-3 gap-2 font-mono tabular-nums">
+                      <div className="pt-1.5 border-t border-[#242925] grid grid-cols-3 gap-2 font-mono tabular-nums">
                         <div>
-                          <span className="block text-[10px] text-slate-500">Bkfst</span>
-                          <span className="text-sky-300">{pt.breakfastFootfall}</span>
+                          <span className="block text-[10px] text-[#6F7571]">Bkfst</span>
+                          <span className="text-[#A6ABA7]">{pt.breakfastFootfall}</span>
                         </div>
                         <div>
-                          <span className="block text-[10px] text-slate-500">Lunch</span>
-                          <span className="text-amber-300">{pt.lunchFootfall}</span>
+                          <span className="block text-[10px] text-[#6F7571]">Lunch</span>
+                          <span className="text-[#8FA844]">{pt.lunchFootfall}</span>
                         </div>
                         <div>
-                          <span className="block text-[10px] text-slate-500">Snacks</span>
-                          <span className="text-emerald-300">{pt.snacksFootfall}</span>
+                          <span className="block text-[10px] text-[#6F7571]">Snacks</span>
+                          <span className="text-[#E5A924]">{pt.snacksFootfall}</span>
                         </div>
                       </div>
                     </div>
@@ -320,18 +323,18 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     yAxisId="left"
                     type="monotone"
                     dataKey="totalDailyFootfall"
-                    stroke="#38BDF8"
-                    fill="#38BDF8"
-                    fillOpacity={0.14}
-                    strokeWidth={1.5}
+                    stroke="#728538"
+                    fill="#728538"
+                    fillOpacity={0.2}
+                    strokeWidth={1.75}
                     isAnimationActive={false}
                   />
                   <Line
                     yAxisId="right"
                     type="monotone"
                     dataKey="semesterAttendanceIndex"
-                    stroke="#F59E0B"
-                    strokeWidth={2.2}
+                    stroke="#E5A924"
+                    strokeWidth={2}
                     dot={false}
                     isAnimationActive={false}
                   />
@@ -342,8 +345,8 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                       x={hm.monthLabel}
                       y={hm.totalDailyFootfall}
                       r={5}
-                      fill="#F43F5E"
-                      stroke="#0F172A"
+                      fill="#D44732"
+                      stroke="#111412"
                       strokeWidth={1.5}
                     />
                   ))}
@@ -355,9 +358,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     type="monotone"
                     dataKey="lunchFootfall"
                     stackId="1"
-                    stroke="#F59E0B"
-                    fill="#F59E0B"
-                    fillOpacity={0.28}
+                    stroke="#728538"
+                    fill="#728538"
+                    fillOpacity={0.34}
                     strokeWidth={1.5}
                     isAnimationActive={false}
                   />
@@ -366,9 +369,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     type="monotone"
                     dataKey="snacksFootfall"
                     stackId="1"
-                    stroke="#10B981"
-                    fill="#10B981"
-                    fillOpacity={0.28}
+                    stroke="#E5A924"
+                    fill="#E5A924"
+                    fillOpacity={0.26}
                     strokeWidth={1.5}
                     isAnimationActive={false}
                   />
@@ -377,9 +380,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     type="monotone"
                     dataKey="breakfastFootfall"
                     stackId="1"
-                    stroke="#38BDF8"
-                    fill="#38BDF8"
-                    fillOpacity={0.28}
+                    stroke="#6B7280"
+                    fill="#6B7280"
+                    fillOpacity={0.26}
                     strokeWidth={1.5}
                     isAnimationActive={false}
                   />
@@ -390,8 +393,10 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
         </div>
 
         {/* Key Karnataka Holiday Callout Strip */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 border-t border-slate-800/80 text-xs">
-          <span className="text-slate-400 font-medium">Highlighted Festivals:</span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3.5 border-t border-[#1F2420] text-xs">
+          <span className="text-[#6F7571] text-[11px] font-semibold uppercase tracking-[0.09em]">
+            Highlighted Festivals:
+          </span>
           {timeline
             .filter((d) => KEY_MARKER_HOLIDAYS.has(d.holidayName))
             .map((h) => (
@@ -399,9 +404,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                 key={h.date}
                 type="button"
                 onClick={() => onLoadDayInSimulator(h)}
-                className="inline-flex items-center gap-1.5 text-slate-300 hover:text-amber-300 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[#A6ABA7] hover:text-white transition-colors cursor-pointer"
               >
-                <span className="font-mono text-rose-400">{h.monthLabel}</span>
+                <span className="font-mono text-[#D44732]">{h.monthLabel}</span>
                 <span>{h.holidayName}</span>
               </button>
             ))}
@@ -410,27 +415,27 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
 
       {/* Bottom 2-Column Split: Academic Phase Dynamics + Holiday & Bridge Calendar */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-800">
-            <h2 className="text-sm font-semibold text-slate-100">
+        <section className="xl:col-span-7 bg-[#111412] border border-[#242925] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#1F2420] bg-[#171B18]">
+            <h3 className="text-sm font-semibold text-white">
               Four-Phase Academic Lifecycle Mechanics
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            </h3>
+            <p className="text-xs text-[#A6ABA7] mt-0.5">
               Mean attendance index and total daily footfall across Even &amp; Odd semesters.
             </p>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-[11px] font-medium text-slate-400 bg-[#0D1422]">
-                  <th className="py-2.5 px-5">Academic Phase</th>
-                  <th className="py-2.5 px-3 text-right">Days</th>
-                  <th className="py-2.5 px-3 text-right">Mean Index</th>
-                  <th className="py-2.5 px-3 text-right">Avg Footfall</th>
-                  <th className="py-2.5 px-5">Kitchen Guidance</th>
+                <tr className="border-b border-[#1E231F] text-[11px] font-semibold uppercase tracking-[0.09em] text-[#6F7571] bg-[#0F1210]">
+                  <th className="py-3 px-5">Academic Phase</th>
+                  <th className="py-3 px-3 text-right">Days</th>
+                  <th className="py-3 px-3 text-right">Mean Index</th>
+                  <th className="py-3 px-3 text-right">Avg Footfall</th>
+                  <th className="py-3 px-5">Kitchen Guidance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[#1E231F]">
                 {phaseSummaries.map((row) => (
                   <tr
                     key={row.phase}
@@ -439,21 +444,23 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     }
                     className={`cursor-pointer transition-colors ${
                       selectedPhase === row.phase
-                        ? 'bg-amber-500/10 text-slate-100'
-                        : 'hover:bg-slate-800/35 text-slate-300'
+                        ? 'bg-[#728538]/15 text-white'
+                        : 'hover:bg-[#171B18] text-[#A6ABA7]'
                     }`}
                   >
-                    <td className="py-3 px-5 font-medium text-slate-100 whitespace-nowrap">
+                    <td className="py-3.5 px-5 font-medium text-white whitespace-nowrap">
                       {row.label}
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums">{row.days}</td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-amber-300">
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-white">
+                      {row.days}
+                    </td>
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-[#E5A924]">
                       {row.avgAttendance.toFixed(2)}x
                     </td>
-                    <td className="py-3 px-3 text-right font-mono tabular-nums text-sky-300">
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-[#8FA844]">
                       {row.avgFootfall}
                     </td>
-                    <td className="py-3 px-5 text-slate-400 leading-relaxed">{row.note}</td>
+                    <td className="py-3.5 px-5 text-[#A6ABA7] leading-relaxed">{row.note}</td>
                   </tr>
                 ))}
               </tbody>
@@ -461,41 +468,47 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
           </div>
         </section>
 
-        <section className="xl:col-span-5 bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-800">
-            <h2 className="text-sm font-semibold text-slate-100">
+        <section className="xl:col-span-5 bg-[#111412] border border-[#242925] rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#1F2420] bg-[#171B18]">
+            <h3 className="text-sm font-semibold text-white">
               Karnataka Holidays &amp; Bridge-Day Spillovers
-            </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            </h3>
+            <p className="text-xs text-[#A6ABA7] mt-0.5">
               Holidays drop weekday volume −78%; adjacent bridge travel days cut Lunch/Snacks −22%.
             </p>
           </div>
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-800/70">
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-[#1E231F]">
             {holidayAndBridgeRows.map((day) => {
               const isHoliday = day.holidayName !== 'None';
               return (
                 <div
                   key={day.date}
-                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-800/35 transition-colors"
+                  className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#171B18] transition-colors"
                 >
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-2 text-xs">
-                      <span className="font-mono tabular-nums text-slate-200">{day.date}</span>
-                      <span className="text-slate-500">·</span>
-                      <span className="text-slate-400">{day.dayOfWeek.slice(0, 3)}</span>
-                      <span className="text-slate-500">·</span>
-                      <span className={isHoliday ? 'text-rose-400 font-medium' : 'text-amber-300 font-medium'}>
+                      <span className="font-mono tabular-nums text-white">{day.date}</span>
+                      <span className="text-[#6F7571]">·</span>
+                      <span className="text-[#A6ABA7]">{day.dayOfWeek.slice(0, 3)}</span>
+                      <span className="text-[#6F7571]">·</span>
+                      <span
+                        className={
+                          isHoliday
+                            ? 'text-[#D44732] font-medium'
+                            : 'text-[#E5A924] font-medium'
+                        }
+                      >
                         {isHoliday ? day.holidayName : 'Bridge / Pre-Holiday'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-500 font-mono tabular-nums">
+                    <p className="text-[11px] text-[#6F7571] font-mono tabular-nums">
                       Total footfall: {day.totalDailyFootfall} (Lunch {day.lunchFootfall} · Snacks {day.snacksFootfall})
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onLoadDayInSimulator(day)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-slate-700 hover:border-amber-500/60 text-[11px] font-medium text-slate-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#2E342F] hover:border-[#728538] hover:bg-[#728538] text-[11px] font-semibold uppercase tracking-[0.07em] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Forecast</span>
                     <ArrowUpRight className="w-3 h-3" aria-hidden="true" />

@@ -12,6 +12,7 @@ import {
 } from '../data/catalog';
 import { forecastScenario, getDayOfWeekFromDate } from '../mlEngine';
 import { ForecastInputDeck } from './ForecastInputDeck';
+import { ModelAccuracyDashboard } from './ModelAccuracyDashboard';
 
 interface BackendForecastResponse {
   engine: 'xgboost';
@@ -195,27 +196,30 @@ export function SimulatorTab({
   );
 
   return (
-    <div className="space-y-5 min-w-0">
+    <div className="space-y-6 min-w-0">
       {/* Context Header */}
-      <div className="pb-3.5 border-b border-slate-800/80">
-        <div className="space-y-1 min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-50 truncate">
+      <div className="pb-4 border-b border-[#1F2420] flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="space-y-1.5 min-w-0">
+          <span className="inline-block rounded-md bg-[#728538]/20 border border-[#728538]/40 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]">
+            Active Forecast
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-white truncate">
             {forecast.focusItem.name}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          </h2>
+          <p className="text-xs sm:text-sm text-[#A6ABA7] flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{scenario.mealSlot}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">{scenario.date}</span>
+            <span aria-hidden="true" className="text-[#6F7571]">·</span>
+            <span className="font-mono tabular-nums text-white">{scenario.date}</span>
             <span>({getDayOfWeekFromDate(scenario.date)})</span>
             {scenario.holidayName !== 'None' && (
               <>
-                <span aria-hidden="true">·</span>
-                <span className="text-rose-400 font-medium">{scenario.holidayName}</span>
+                <span aria-hidden="true" className="text-[#6F7571]">·</span>
+                <span className="text-[#D44732] font-medium">{scenario.holidayName}</span>
               </>
             )}
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#6F7571]">·</span>
             <span>{effectiveScenario.weather}</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#6F7571]">·</span>
             <span>{ACADEMIC_PHASE_LABELS[effectiveScenario.academicPhase]}</span>
           </p>
         </div>
@@ -234,113 +238,129 @@ export function SimulatorTab({
       />
 
       {/* 4 Prediction Output Cards — XGBoost Backend Model */}
-        <section
-          aria-label="Prediction Output"
-          data-engine={
-            backendForecast &&
-            backendForecast.focusItem.name === effectiveScenario.menuItem
-              ? 'xgboost'
-              : 'fallback'
-          }
-          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
-        >
-          <div className="bg-[#111827] border border-amber-500/50 rounded-xl px-4 py-3.5 flex flex-col justify-center space-y-1">
-            <p className="text-xs font-medium text-amber-300">Recommended Prep</p>
-            <div className="flex items-baseline gap-2">
-              <span
-                data-testid="kpi-recommended-prep"
-                className="font-mono tabular-nums text-3xl font-bold leading-none text-amber-400"
-              >
-                {forecast.recommendedPrepQty}
-              </span>
-              <span className="text-xs text-slate-300">plates</span>
-            </div>
+      <section
+        aria-label="Prediction Output"
+        data-engine={
+          backendForecast &&
+          backendForecast.focusItem.name === effectiveScenario.menuItem
+            ? 'xgboost'
+            : 'fallback'
+        }
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+      >
+        <div className="bg-[#111412] border border-[#728538]/70 rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]">
+              Recommended Prep
+            </p>
+            <span className="rounded-full bg-[#728538]/20 px-2 py-0.5 text-[10px] font-semibold font-mono tabular-nums text-[#8FA844]">
+              +{bufferPlates} buf
+            </span>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span
+              data-testid="kpi-recommended-prep"
+              className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-white"
+            >
+              {forecast.recommendedPrepQty}
+            </span>
+            <span className="text-xs text-[#A6ABA7]">plates</span>
+          </div>
+        </div>
+
+        <div className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A6ABA7]">
+            Expected Demand
+          </p>
+          <div className="flex items-baseline gap-2">
+            <span
+              data-testid="kpi-predicted-demand"
+              className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-white"
+            >
+              {forecast.predictedDemand}
+            </span>
+            <span className="text-xs text-[#A6ABA7]">plates</span>
+          </div>
+        </div>
+
+        <div className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A6ABA7]">
+            Cost-Optimal Prep
+          </p>
+          <div className="flex items-baseline gap-2">
+            <span
+              data-testid="kpi-cost-optimal"
+              className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-[#E5A924]"
+            >
+              {forecast.costOptimalPrepQty}
+            </span>
+            <span className="text-xs text-[#A6ABA7]">plates</span>
+          </div>
+        </div>
+
+        <div className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A6ABA7]">
+            Projected Item Revenue
+          </p>
+          <div className="flex items-baseline gap-2">
+            <span
+              data-testid="kpi-projected-revenue"
+              className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-[#8FA844]"
+            >
+              {formatInr(projectedRevenueInr)}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Single-Item Kitchen Prep Sheet */}
+      <section
+        aria-label="Item Prep Details"
+        data-testid="item-prep-sheet"
+        className="bg-[#111412] border border-[#242925] rounded-xl overflow-hidden"
+      >
+        <div className="px-5 py-4 border-b border-[#1F2420] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#171B18]">
+          <h3 className="text-sm font-semibold text-white">
+            Kitchen Prep Sheet — {forecast.focusItem.name}
+          </h3>
+          <div className="text-xs text-[#A6ABA7] font-mono tabular-nums whitespace-nowrap">
+            Popularity:{' '}
+            <span className="text-white font-semibold">
+              {forecast.focusItem.popularityScore.toFixed(1)} / 5.0
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px bg-[#1E231F]">
+          <div className="bg-[#111412] p-5 space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6F7571]">
+              Safety Buffer Added
+            </p>
+            <p className="font-mono tabular-nums text-xl font-bold text-white">
+              +{bufferPlates} plates (+{bufferKg} kg)
+            </p>
+            <p className="text-xs text-[#A6ABA7]">
+              Demand spread σ = {forecast.sigma} plates to absorb sudden rush volatility.
+            </p>
           </div>
 
-          <div className="bg-[#111827] border border-slate-800 rounded-xl px-4 py-3.5 flex flex-col justify-center space-y-1">
-            <p className="text-xs text-slate-400">Expected Demand</p>
-            <div className="flex items-baseline gap-2">
-              <span
-                data-testid="kpi-predicted-demand"
-                className="font-mono tabular-nums text-3xl font-bold leading-none text-slate-50"
-              >
-                {forecast.predictedDemand}
-              </span>
-              <span className="text-xs text-slate-400">plates</span>
-            </div>
+          <div className="bg-[#111412] p-5 space-y-1.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6F7571]">
+              Expected Leftover Risk
+            </p>
+            <p className="font-mono tabular-nums text-xl font-bold text-white">
+              ~{forecast.expectedWasteMlPlates} plates (~{leftoverKg} kg)
+            </p>
+            <p className="text-xs text-[#A6ABA7]">
+              Roughly <span className="text-[#E5A924] font-medium">{leftoverPct}%</span> of prepared batch at{' '}
+              <span className="text-[#8FA844] font-medium">{forecast.fillRateEstimatePct}%</span> expected fill rate.
+            </p>
           </div>
+        </div>
+      </section>
 
-          <div className="bg-[#111827] border border-slate-800 rounded-xl px-4 py-3.5 flex flex-col justify-center space-y-1">
-            <p className="text-xs text-slate-400">Cost-Optimal Prep</p>
-            <div className="flex items-baseline gap-2">
-              <span
-                data-testid="kpi-cost-optimal"
-                className="font-mono tabular-nums text-3xl font-bold leading-none text-sky-300"
-              >
-                {forecast.costOptimalPrepQty}
-              </span>
-              <span className="text-xs text-slate-400">plates</span>
-            </div>
-          </div>
-
-          <div className="bg-[#111827] border border-slate-800 rounded-xl px-4 py-3.5 flex flex-col justify-center space-y-1">
-            <p className="text-xs text-slate-400">Projected Item Revenue</p>
-            <div className="flex items-baseline gap-2">
-              <span
-                data-testid="kpi-projected-revenue"
-                className="font-mono tabular-nums text-3xl font-bold leading-none text-emerald-400"
-              >
-                {formatInr(projectedRevenueInr)}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Single-Item Kitchen Prep Sheet */}
-        <section
-          aria-label="Item Prep Details"
-          data-testid="item-prep-sheet"
-          className="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden"
-        >
-          <div className="px-5 py-3.5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-100">
-              Kitchen Prep Sheet — {forecast.focusItem.name}
-            </h2>
-            <div className="text-xs text-slate-400 font-mono tabular-nums whitespace-nowrap">
-              Popularity:{' '}
-              <span className="text-slate-100 font-semibold">
-                {forecast.focusItem.popularityScore.toFixed(1)} / 5.0
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px bg-slate-800/70">
-            <div className="bg-[#111827] p-4 space-y-1">
-              <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                Safety Buffer Added
-              </p>
-              <p className="font-mono tabular-nums text-lg font-bold text-slate-100">
-                +{bufferPlates} plates (+{bufferKg} kg)
-              </p>
-              <p className="text-xs text-slate-400">
-                Demand spread σ = {forecast.sigma} plates to absorb sudden rush volatility.
-              </p>
-            </div>
-
-            <div className="bg-[#111827] p-4 space-y-1">
-              <p className="text-[11px] uppercase tracking-wider text-slate-400">
-                Expected Leftover Risk
-              </p>
-              <p className="font-mono tabular-nums text-lg font-bold text-slate-200">
-                ~{forecast.expectedWasteMlPlates} plates (~{leftoverKg} kg)
-              </p>
-              <p className="text-xs text-slate-400">
-                Roughly {leftoverPct}% of prepared batch at {forecast.fillRateEstimatePct}% expected
-                fill rate.
-              </p>
-            </div>
-          </div>
-        </section>
+      {/* Model Accuracy — Confusion Matrix */}
+      <ModelAccuracyDashboard />
     </div>
   );
 }
