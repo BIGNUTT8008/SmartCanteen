@@ -1,0 +1,8 @@
+{
+  "name": "SmartCanteen AI",
+  "description": "Campus meal demand and food-waste forecasting system with prep recommendations and academic lifecycle analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
