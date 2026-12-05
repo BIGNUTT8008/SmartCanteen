@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ACADEMIC_PHASE_LABELS,
   DEFAULT_AVERAGE_INPUTS,
@@ -13,6 +14,11 @@ import {
 import { forecastScenario, getDayOfWeekFromDate } from '../mlEngine';
 import { ForecastInputDeck } from './ForecastInputDeck';
 import { ModelAccuracyDashboard } from './ModelAccuracyDashboard';
+import {
+  AnimatedNumber,
+  MOTION_TOKENS,
+  useInViewOnce,
+} from '../utils/motion';
 
 interface BackendForecastResponse {
   engine: 'xgboost';
@@ -51,6 +57,10 @@ export function SimulatorTab({
   onChangeScenario,
   onReset,
 }: SimulatorTabProps) {
+  const [headerRef, headerInView] = useInViewOnce<HTMLDivElement>();
+  const [kpiSectionRef, kpiInView] = useInViewOnce<HTMLElement>();
+  const [prepSheetRef, prepSheetInView] = useInViewOnce<HTMLElement>();
+
   const effectiveScenario = useMemo<ScenarioInput>(
     () => ({
       ...scenario,
@@ -198,15 +208,46 @@ export function SimulatorTab({
   return (
     <div className="space-y-6 min-w-0">
       {/* Context Header */}
-      <div className="pb-4 border-b border-[#1F2420] flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+      <div
+        ref={headerRef}
+        className="pb-4 border-b border-[#1F2420] flex flex-col sm:flex-row sm:items-end justify-between gap-2"
+      >
         <div className="space-y-1.5 min-w-0">
-          <span className="inline-block rounded-md bg-[#728538]/20 border border-[#728538]/40 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]">
+          <motion.span
+            initial={{ opacity: 0, y: 8 }}
+            animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.45, ease: MOTION_TOKENS.easeEntrance }}
+            className="inline-block rounded-md bg-[#728538]/20 border border-[#728538]/40 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]"
+          >
             Active Forecast
-          </span>
+          </motion.span>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-white truncate">
-            {forecast.focusItem.name}
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={forecast.focusItem.name}
+                initial={{ opacity: 0.12, y: 12 }}
+                animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0.12, y: 12 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{
+                  duration: 0.32,
+                  ease: MOTION_TOKENS.easeEntrance,
+                }}
+                className="inline-block"
+              >
+                {forecast.focusItem.name}
+              </motion.span>
+            </AnimatePresence>
           </h2>
-          <p className="text-xs sm:text-sm text-[#A6ABA7] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{
+              duration: 0.54,
+              delay: MOTION_TOKENS.stagger.subtitleOffset,
+              ease: MOTION_TOKENS.easeEntrance,
+            }}
+            className="text-xs sm:text-sm text-[#A6ABA7] flex flex-wrap items-center gap-x-2 gap-y-0.5"
+          >
             <span>{scenario.mealSlot}</span>
             <span aria-hidden="true" className="text-[#6F7571]">·</span>
             <span className="font-mono tabular-nums text-white">{scenario.date}</span>
@@ -221,7 +262,7 @@ export function SimulatorTab({
             <span>{effectiveScenario.weather}</span>
             <span aria-hidden="true" className="text-[#6F7571]">·</span>
             <span>{ACADEMIC_PHASE_LABELS[effectiveScenario.academicPhase]}</span>
-          </p>
+          </motion.p>
         </div>
       </div>
 
@@ -239,6 +280,7 @@ export function SimulatorTab({
 
       {/* 4 Prediction Output Cards — XGBoost Backend Model */}
       <section
+        ref={kpiSectionRef}
         aria-label="Prediction Output"
         data-engine={
           backendForecast &&
@@ -248,13 +290,34 @@ export function SimulatorTab({
         }
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
       >
-        <div className="bg-[#111412] border border-[#728538]/70 rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={
+            kpiInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 18, scale: 0.985 }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.reveal,
+            delay: 0,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          whileHover={{
+            y: -2,
+            transition: { duration: MOTION_TOKENS.duration.micro, ease: MOTION_TOKENS.easeMicro },
+          }}
+          className="bg-[#111412] border border-[#728538]/70 rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5"
+        >
           <div className="flex items-center justify-between gap-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]">
               Recommended Prep
             </p>
             <span className="rounded-full bg-[#728538]/20 px-2 py-0.5 text-[10px] font-semibold font-mono tabular-nums text-[#8FA844]">
-              +{bufferPlates} buf
+              <AnimatedNumber
+                value={bufferPlates}
+                initialStartRatio={0}
+                format={(v) => `+${Math.round(v)} buf`}
+              />
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -262,13 +325,34 @@ export function SimulatorTab({
               data-testid="kpi-recommended-prep"
               className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-white"
             >
-              {forecast.recommendedPrepQty}
+              <AnimatedNumber
+                value={forecast.recommendedPrepQty}
+                initialStartRatio={0.62}
+                format={(v) => String(Math.round(v))}
+              />
             </span>
             <span className="text-xs text-[#A6ABA7]">plates</span>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={
+            kpiInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 18, scale: 0.985 }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.reveal,
+            delay: MOTION_TOKENS.stagger.card,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          whileHover={{
+            y: -2,
+            transition: { duration: MOTION_TOKENS.duration.micro, ease: MOTION_TOKENS.easeMicro },
+          }}
+          className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5"
+        >
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A6ABA7]">
             Expected Demand
           </p>
@@ -277,13 +361,34 @@ export function SimulatorTab({
               data-testid="kpi-predicted-demand"
               className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-white"
             >
-              {forecast.predictedDemand}
+              <AnimatedNumber
+                value={forecast.predictedDemand}
+                initialStartRatio={0.62}
+                format={(v) => String(Math.round(v))}
+              />
             </span>
             <span className="text-xs text-[#A6ABA7]">plates</span>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={
+            kpiInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 18, scale: 0.985 }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.reveal,
+            delay: MOTION_TOKENS.stagger.card * 2,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          whileHover={{
+            y: -2,
+            transition: { duration: MOTION_TOKENS.duration.micro, ease: MOTION_TOKENS.easeMicro },
+          }}
+          className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5"
+        >
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A6ABA7]">
             Cost-Optimal Prep
           </p>
@@ -292,13 +397,34 @@ export function SimulatorTab({
               data-testid="kpi-cost-optimal"
               className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-[#E5A924]"
             >
-              {forecast.costOptimalPrepQty}
+              <AnimatedNumber
+                value={forecast.costOptimalPrepQty}
+                initialStartRatio={0.62}
+                format={(v) => String(Math.round(v))}
+              />
             </span>
             <span className="text-xs text-[#A6ABA7]">plates</span>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={
+            kpiInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 18, scale: 0.985 }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.reveal,
+            delay: MOTION_TOKENS.stagger.card * 3,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          whileHover={{
+            y: -2,
+            transition: { duration: MOTION_TOKENS.duration.micro, ease: MOTION_TOKENS.easeMicro },
+          }}
+          className="bg-[#111412] border border-[#242925] rounded-xl px-5 py-4 flex flex-col justify-between space-y-2.5"
+        >
           <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A6ABA7]">
             Projected Item Revenue
           </p>
@@ -307,16 +433,24 @@ export function SimulatorTab({
               data-testid="kpi-projected-revenue"
               className="font-mono tabular-nums text-3xl sm:text-4xl font-bold leading-none text-[#8FA844]"
             >
-              {formatInr(projectedRevenueInr)}
+              <AnimatedNumber
+                value={projectedRevenueInr}
+                initialStartRatio={0.62}
+                format={(v) => formatInr(Math.round(v))}
+              />
             </span>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* Single-Item Kitchen Prep Sheet */}
-      <section
+      <motion.section
+        ref={prepSheetRef}
         aria-label="Item Prep Details"
         data-testid="item-prep-sheet"
+        initial={{ opacity: 0, y: 16 }}
+        animate={prepSheetInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: MOTION_TOKENS.duration.reveal, ease: MOTION_TOKENS.easeEntrance }}
         className="bg-[#111412] border border-[#242925] rounded-xl overflow-hidden"
       >
         <div className="px-5 py-4 border-b border-[#1F2420] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#171B18]">
@@ -326,38 +460,103 @@ export function SimulatorTab({
           <div className="text-xs text-[#A6ABA7] font-mono tabular-nums whitespace-nowrap">
             Popularity:{' '}
             <span className="text-white font-semibold">
-              {forecast.focusItem.popularityScore.toFixed(1)} / 5.0
+              <AnimatedNumber
+                value={forecast.focusItem.popularityScore}
+                initialStartRatio={0.7}
+                format={(v) => v.toFixed(1)}
+              />{' '}
+              / 5.0
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px bg-[#1E231F]">
-          <div className="bg-[#111412] p-5 space-y-1.5">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={prepSheetInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{
+              duration: 0.54,
+              delay: 0.08,
+              ease: MOTION_TOKENS.easeEntrance,
+            }}
+            className="bg-[#111412] p-5 space-y-1.5"
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6F7571]">
               Safety Buffer Added
             </p>
             <p className="font-mono tabular-nums text-xl font-bold text-white">
-              +{bufferPlates} plates (+{bufferKg} kg)
+              +<AnimatedNumber value={bufferPlates} initialStartRatio={0} /> plates (+
+              <AnimatedNumber
+                value={bufferKg}
+                initialStartRatio={0}
+                format={(v) => v.toFixed(1)}
+              />{' '}
+              kg)
             </p>
             <p className="text-xs text-[#A6ABA7]">
-              Demand spread σ = {forecast.sigma} plates to absorb sudden rush volatility.
+              Demand spread σ ={' '}
+              <AnimatedNumber
+                value={forecast.sigma}
+                initialStartRatio={0.6}
+                format={(v) =>
+                  Number.isInteger(forecast.sigma)
+                    ? String(Math.round(v))
+                    : v.toFixed(1)
+                }
+              />{' '}
+              plates to absorb sudden rush volatility.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="bg-[#111412] p-5 space-y-1.5">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={prepSheetInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{
+              duration: 0.54,
+              delay: 0.16,
+              ease: MOTION_TOKENS.easeEntrance,
+            }}
+            className="bg-[#111412] p-5 space-y-1.5"
+          >
             <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#6F7571]">
               Expected Leftover Risk
             </p>
             <p className="font-mono tabular-nums text-xl font-bold text-white">
-              ~{forecast.expectedWasteMlPlates} plates (~{leftoverKg} kg)
+              ~<AnimatedNumber value={forecast.expectedWasteMlPlates} initialStartRatio={0} />{' '}
+              plates (~
+              <AnimatedNumber
+                value={leftoverKg}
+                initialStartRatio={0}
+                format={(v) => v.toFixed(1)}
+              />{' '}
+              kg)
             </p>
             <p className="text-xs text-[#A6ABA7]">
-              Roughly <span className="text-[#E5A924] font-medium">{leftoverPct}%</span> of prepared batch at{' '}
-              <span className="text-[#8FA844] font-medium">{forecast.fillRateEstimatePct}%</span> expected fill rate.
+              Roughly{' '}
+              <span className="text-[#E5A924] font-medium">
+                <AnimatedNumber
+                  value={leftoverPct}
+                  initialStartRatio={0}
+                  format={(v) => `${Math.round(v)}%`}
+                />
+              </span>{' '}
+              of prepared batch at{' '}
+              <span className="text-[#8FA844] font-medium">
+                <AnimatedNumber
+                  value={forecast.fillRateEstimatePct}
+                  initialStartRatio={0.75}
+                  format={(v) =>
+                    Number.isInteger(forecast.fillRateEstimatePct)
+                      ? `${Math.round(v)}%`
+                      : `${v.toFixed(1)}%`
+                  }
+                />
+              </span>{' '}
+              expected fill rate.
             </p>
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Model Accuracy — Confusion Matrix */}
       <ModelAccuracyDashboard />

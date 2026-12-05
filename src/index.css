@@ -107,3 +107,134 @@ select option {
 ::-webkit-scrollbar-thumb:hover {
   background: #728538;
 }
+
+/* ==========================================================================
+   Global Motion Tokens & Hardware-Editorial Micro-Interactions
+   GPU-composited only (transform, opacity, clip-path) — Zero CLS
+   ========================================================================== */
+:root {
+  --motion-ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-micro: cubic-bezier(0.25, 1, 0.5, 1);
+  --motion-duration-micro: 200ms;
+  --motion-duration-state: 220ms;
+  --motion-duration-scale: 350ms;
+  --motion-duration-reveal: 620ms;
+  --motion-duration-count: 900ms;
+  --motion-duration-live-count: 520ms;
+  --motion-stagger-card: 90ms;
+  --motion-stagger-step: 100ms;
+  --motion-stagger-row: 55ms;
+}
+
+/* Tactile Buttons & CTAs: subtle lift on hover, crisp press on active */
+.sc-btn-tactile {
+  transition-property: transform, background-color, border-color, color, opacity;
+  transition-duration: var(--motion-duration-micro);
+  transition-timing-function: var(--motion-ease-micro);
+  will-change: transform;
+}
+
+.sc-btn-tactile:hover {
+  transform: translateY(-1.5px);
+}
+
+.sc-btn-tactile:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Directional arrow & icon micro-nudges inside interactive controls */
+.sc-arrow-right,
+.sc-arrow-upright,
+.sc-icon-reset,
+.sc-chevron-toggle {
+  transition: transform var(--motion-duration-micro) var(--motion-ease-micro);
+  will-change: transform;
+}
+
+.sc-btn-tactile:hover .sc-arrow-right,
+.group:hover .sc-arrow-right {
+  transform: translateX(3px);
+}
+
+.sc-btn-tactile:hover .sc-arrow-upright,
+.group:hover .sc-arrow-upright {
+  transform: translate(2.5px, -2.5px);
+}
+
+.sc-btn-tactile:hover .sc-icon-reset {
+  transform: rotate(-32deg);
+}
+
+/* Restrained interactive card elevation (no color/border/shadow mutation) */
+.sc-card-lift {
+  transition: transform var(--motion-duration-micro) var(--motion-ease-micro);
+  will-change: transform;
+}
+
+.sc-card-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* Segmented control & filter pill tactile press */
+.sc-pill-tactile {
+  transition-property: transform, color, border-color, background-color, opacity;
+  transition-duration: var(--motion-duration-state);
+  transition-timing-function: var(--motion-ease-micro);
+}
+
+.sc-pill-tactile:active {
+  transform: scale(0.98);
+}
+
+/* Horizontal scale-X sweep utility for progress bars / baseline gauges */
+.sc-bar-sweep {
+  transform-origin: left center;
+  transition: transform var(--motion-duration-count) var(--motion-ease-entrance);
+  will-change: transform;
+}
+
+/* Smooth CSS-Grid Accordion helper (0fr -> 1fr + opacity + icon rotation) */
+.sc-accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--motion-ease-entrance),
+    opacity 250ms var(--motion-ease-micro);
+}
+
+.sc-accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.sc-accordion-inner {
+  overflow: hidden;
+}
+
+/* Respect user reduced-motion preference globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .sc-btn-tactile,
+  .sc-btn-tactile:hover,
+  .sc-btn-tactile:active,
+  .sc-arrow-right,
+  .sc-arrow-upright,
+  .sc-icon-reset,
+  .sc-chevron-toggle,
+  .sc-card-lift,
+  .sc-card-lift:hover,
+  .sc-pill-tactile,
+  .sc-pill-tactile:active {
+    transform: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .sc-accordion-panel {
+    transition-duration: 0.01ms !important;
+  }
+}
+

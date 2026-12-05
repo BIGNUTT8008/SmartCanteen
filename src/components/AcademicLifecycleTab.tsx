@@ -11,6 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 import { ArrowUpRight } from 'lucide-react';
+import { motion } from 'motion/react';
 import {
   ACADEMIC_PHASES,
   ACADEMIC_PHASE_LABELS,
@@ -20,6 +21,14 @@ import {
   generateAcademicYearTimeline,
   type DailyTimelinePoint,
 } from '../utils/datasetGenerator';
+import {
+  AnimatedNumber,
+  MOTION_TOKENS,
+  RevealLine,
+  SlidingPill,
+  useInViewOnce,
+  useReducedMotion,
+} from '../utils/motion';
 
 interface AcademicLifecycleTabProps {
   onLoadDayInSimulator: (day: DailyTimelinePoint) => void;
@@ -52,6 +61,11 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
   const [viewMode, setViewMode] = useState<'attendance' | 'slots'>('attendance');
   const [csvTimeline, setCsvTimeline] = useState<DailyTimelinePoint[] | null>(null);
   const [rangeLabel, setRangeLabel] = useState<string>('Dec 2025 – Nov 2026');
+
+  const reducedMotion = useReducedMotion();
+  const [headerRef, headerInView] = useInViewOnce<HTMLDivElement>();
+  const [chartRef, chartInView] = useInViewOnce<HTMLElement>();
+  const [bottomGridRef, bottomGridInView] = useInViewOnce<HTMLDivElement>();
 
   const fallbackTimeline = useMemo(() => generateAcademicYearTimeline(), []);
 
@@ -122,43 +136,81 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
   return (
     <div className="space-y-6">
       {/* Header + Controls */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#1F2420]">
+      <div
+        ref={headerRef}
+        className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-[#1F2420]"
+      >
         <div className="space-y-1.5">
-          <span className="inline-block rounded-md bg-[#728538]/20 border border-[#728538]/40 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]">
+          <motion.span
+            initial={{ opacity: 0, y: 8 }}
+            animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+            transition={{ duration: 0.45, ease: MOTION_TOKENS.easeEntrance }}
+            className="inline-block rounded-md bg-[#728538]/20 border border-[#728538]/40 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8FA844]"
+          >
             365-Day Analytics
-          </span>
+          </motion.span>
           <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-white">
-            Academic Lifecycle &amp; Karnataka Holiday Explorer
+            <RevealLine visible={headerInView} delay={0.06}>
+              Academic Lifecycle &amp; Karnataka Holiday Explorer
+            </RevealLine>
           </h2>
-          <p className="text-xs sm:text-sm text-[#A6ABA7]">
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+            transition={{
+              duration: 0.56,
+              delay: 0.18,
+              ease: MOTION_TOKENS.easeEntrance,
+            }}
+            className="text-xs sm:text-sm text-[#A6ABA7]"
+          >
             365-day trajectory of semester attendance index, daily canteen footfall, festival closures, and bridge-day spillovers.
-          </p>
+          </motion.p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-[#111412] border border-[#242925] rounded-full self-start lg:self-auto">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={headerInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+          transition={{ duration: 0.52, delay: 0.14, ease: MOTION_TOKENS.easeEntrance }}
+          className="flex items-center gap-1 p-1 bg-[#111412] border border-[#242925] rounded-full self-start lg:self-auto"
+        >
           <button
             type="button"
             onClick={() => setViewMode('attendance')}
-            className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-full transition-colors whitespace-nowrap cursor-pointer ${
+            className={`relative px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-full whitespace-nowrap cursor-pointer sc-pill-tactile ${
               viewMode === 'attendance'
-                ? 'bg-[#728538] text-white'
+                ? 'text-white'
                 : 'text-[#A6ABA7] hover:text-white'
             }`}
           >
-            Footfall &amp; Attendance
+            {viewMode === 'attendance' && (
+              <SlidingPill
+                layoutId="calendar-view-mode-pill"
+                duration={MOTION_TOKENS.duration.scaleIndicator}
+                className="absolute inset-0 rounded-full bg-[#728538]"
+              />
+            )}
+            <span className="relative z-10">Footfall &amp; Attendance</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('slots')}
-            className={`px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-full transition-colors whitespace-nowrap cursor-pointer ${
+            className={`relative px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] rounded-full whitespace-nowrap cursor-pointer sc-pill-tactile ${
               viewMode === 'slots'
-                ? 'bg-[#728538] text-white'
+                ? 'text-white'
                 : 'text-[#A6ABA7] hover:text-white'
             }`}
           >
-            Breakfast / Lunch / Snacks
+            {viewMode === 'slots' && (
+              <SlidingPill
+                layoutId="calendar-view-mode-pill"
+                duration={MOTION_TOKENS.duration.scaleIndicator}
+                className="absolute inset-0 rounded-full bg-[#728538]"
+              />
+            )}
+            <span className="relative z-10">Breakfast / Lunch / Snacks</span>
           </button>
-        </div>
+        </motion.div>
       </div>
 
       {/* Phase Filter Bar */}
@@ -166,33 +218,54 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
         <button
           type="button"
           onClick={() => setSelectedPhase('ALL')}
-          className={`px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors whitespace-nowrap cursor-pointer ${
+          className={`relative px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] border whitespace-nowrap cursor-pointer sc-pill-tactile ${
             selectedPhase === 'ALL'
-              ? 'bg-[#728538] border-[#728538] text-white'
+              ? 'border-[#728538] text-white'
               : 'bg-transparent border-[#2E342F] text-[#A6ABA7] hover:text-white hover:border-[#728538]/60'
           }`}
         >
-          Full 365 Days
+          {selectedPhase === 'ALL' && (
+            <SlidingPill
+              layoutId="calendar-phase-filter-pill"
+              duration={MOTION_TOKENS.duration.pill}
+              className="absolute inset-0 rounded-full bg-[#728538]"
+            />
+          )}
+          <span className="relative z-10">Full 365 Days</span>
         </button>
-        {ACADEMIC_PHASES.map((phase) => (
-          <button
-            key={phase}
-            type="button"
-            onClick={() => setSelectedPhase(phase)}
-            className={`px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] border transition-colors whitespace-nowrap cursor-pointer ${
-              selectedPhase === phase
-                ? 'bg-[#728538] border-[#728538] text-white'
-                : 'bg-transparent border-[#2E342F] text-[#A6ABA7] hover:text-white hover:border-[#728538]/60'
-            }`}
-          >
-            {ACADEMIC_PHASE_LABELS[phase]}
-          </button>
-        ))}
+        {ACADEMIC_PHASES.map((phase) => {
+          const isActive = selectedPhase === phase;
+          return (
+            <button
+              key={phase}
+              type="button"
+              onClick={() => setSelectedPhase(phase)}
+              className={`relative px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.08em] border whitespace-nowrap cursor-pointer sc-pill-tactile ${
+                isActive
+                  ? 'border-[#728538] text-white'
+                  : 'bg-transparent border-[#2E342F] text-[#A6ABA7] hover:text-white hover:border-[#728538]/60'
+              }`}
+            >
+              {isActive && (
+                <SlidingPill
+                  layoutId="calendar-phase-filter-pill"
+                  duration={MOTION_TOKENS.duration.pill}
+                  className="absolute inset-0 rounded-full bg-[#728538]"
+                />
+              )}
+              <span className="relative z-10">{ACADEMIC_PHASE_LABELS[phase]}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* 365-Day Interactive Timeline Chart */}
-      <section
+      <motion.section
+        ref={chartRef}
         data-source={csvTimeline ? 'csv' : 'fallback'}
+        initial={{ opacity: 0, y: 16 }}
+        animate={chartInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: MOTION_TOKENS.duration.reveal, ease: MOTION_TOKENS.easeEntrance }}
         className="bg-[#111412] border border-[#242925] rounded-xl p-5 space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -241,7 +314,26 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
           </div>
         </div>
 
-        <div className="h-[340px] w-full">
+        <motion.div
+          initial={
+            reducedMotion
+              ? { opacity: 1 }
+              : { opacity: 0.4, clipPath: 'inset(0 100% 0 0)' }
+          }
+          animate={
+            chartInView
+              ? { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
+              : reducedMotion
+                ? { opacity: 1 }
+                : { opacity: 0.4, clipPath: 'inset(0 100% 0 0)' }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.chart,
+            delay: 0.1,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          className="h-[340px] w-full"
+        >
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={filteredTimeline}
@@ -327,7 +419,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     fill="#728538"
                     fillOpacity={0.2}
                     strokeWidth={1.75}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={750}
+                    animationEasing="ease-out"
                   />
                   <Line
                     yAxisId="right"
@@ -336,7 +430,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     stroke="#E5A924"
                     strokeWidth={2}
                     dot={false}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={820}
+                    animationEasing="ease-out"
                   />
                   {holidayMarkers.map((hm) => (
                     <ReferenceDot
@@ -362,7 +458,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     fill="#728538"
                     fillOpacity={0.34}
                     strokeWidth={1.5}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={720}
+                    animationEasing="ease-out"
                   />
                   <Area
                     yAxisId="left"
@@ -373,7 +471,9 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     fill="#E5A924"
                     fillOpacity={0.26}
                     strokeWidth={1.5}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={780}
+                    animationEasing="ease-out"
                   />
                   <Area
                     yAxisId="left"
@@ -384,13 +484,15 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                     fill="#6B7280"
                     fillOpacity={0.26}
                     strokeWidth={1.5}
-                    isAnimationActive={false}
+                    isAnimationActive={!reducedMotion}
+                    animationDuration={840}
+                    animationEasing="ease-out"
                   />
                 </>
               )}
             </ComposedChart>
           </ResponsiveContainer>
-        </div>
+        </motion.div>
 
         {/* Key Karnataka Holiday Callout Strip */}
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3.5 border-t border-[#1F2420] text-xs">
@@ -404,18 +506,34 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                 key={h.date}
                 type="button"
                 onClick={() => onLoadDayInSimulator(h)}
-                className="inline-flex items-center gap-1.5 text-[#A6ABA7] hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[#A6ABA7] hover:text-white cursor-pointer sc-btn-tactile"
               >
                 <span className="font-mono text-[#D44732]">{h.monthLabel}</span>
                 <span>{h.holidayName}</span>
               </button>
             ))}
         </div>
-      </section>
+      </motion.section>
 
       {/* Bottom 2-Column Split: Academic Phase Dynamics + Holiday & Bridge Calendar */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 bg-[#111412] border border-[#242925] rounded-xl overflow-hidden">
+      <div
+        ref={bottomGridRef}
+        className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
+      >
+        <motion.section
+          initial={{ opacity: 0, y: 18, scale: 0.99 }}
+          animate={
+            bottomGridInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 18, scale: 0.99 }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.reveal,
+            delay: 0,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          className="xl:col-span-7 bg-[#111412] border border-[#242925] rounded-xl overflow-hidden"
+        >
           <div className="px-5 py-4 border-b border-[#1F2420] bg-[#171B18]">
             <h3 className="text-sm font-semibold text-white">
               Four-Phase Academic Lifecycle Mechanics
@@ -436,9 +554,20 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1E231F]">
-                {phaseSummaries.map((row) => (
-                  <tr
+                {phaseSummaries.map((row, idx) => (
+                  <motion.tr
                     key={row.phase}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={
+                      bottomGridInView
+                        ? { opacity: 1, y: 0 }
+                        : { opacity: 0, y: 8 }
+                    }
+                    transition={{
+                      duration: 0.46,
+                      delay: 0.06 + idx * MOTION_TOKENS.stagger.row,
+                      ease: MOTION_TOKENS.easeEntrance,
+                    }}
                     onClick={() =>
                       setSelectedPhase(selectedPhase === row.phase ? 'ALL' : row.phase)
                     }
@@ -452,23 +581,40 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                       {row.label}
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-white">
-                      {row.days}
+                      <AnimatedNumber value={row.days} initialStartRatio={0.5} />
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-[#E5A924]">
-                      {row.avgAttendance.toFixed(2)}x
+                      <AnimatedNumber
+                        value={row.avgAttendance}
+                        initialStartRatio={0.65}
+                        format={(v) => `${v.toFixed(2)}x`}
+                      />
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-[#8FA844]">
-                      {row.avgFootfall}
+                      <AnimatedNumber value={row.avgFootfall} initialStartRatio={0.6} />
                     </td>
                     <td className="py-3.5 px-5 text-[#A6ABA7] leading-relaxed">{row.note}</td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="xl:col-span-5 bg-[#111412] border border-[#242925] rounded-xl overflow-hidden">
+        <motion.section
+          initial={{ opacity: 0, y: 18, scale: 0.99 }}
+          animate={
+            bottomGridInView
+              ? { opacity: 1, y: 0, scale: 1 }
+              : { opacity: 0, y: 18, scale: 0.99 }
+          }
+          transition={{
+            duration: MOTION_TOKENS.duration.reveal,
+            delay: MOTION_TOKENS.stagger.card,
+            ease: MOTION_TOKENS.easeEntrance,
+          }}
+          className="xl:col-span-5 bg-[#111412] border border-[#242925] rounded-xl overflow-hidden"
+        >
           <div className="px-5 py-4 border-b border-[#1F2420] bg-[#171B18]">
             <h3 className="text-sm font-semibold text-white">
               Karnataka Holidays &amp; Bridge-Day Spillovers
@@ -478,11 +624,22 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
             </p>
           </div>
           <div className="max-h-[380px] overflow-y-auto divide-y divide-[#1E231F]">
-            {holidayAndBridgeRows.map((day) => {
+            {holidayAndBridgeRows.map((day, idx) => {
               const isHoliday = day.holidayName !== 'None';
               return (
-                <div
+                <motion.div
                   key={day.date}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={
+                    bottomGridInView
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 8 }
+                  }
+                  transition={{
+                    duration: 0.44,
+                    delay: 0.1 + Math.min(idx, 9) * 0.05,
+                    ease: MOTION_TOKENS.easeEntrance,
+                  }}
                   className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#171B18] transition-colors"
                 >
                   <div className="min-w-0 space-y-0.5">
@@ -508,16 +665,16 @@ export function AcademicLifecycleTab({ onLoadDayInSimulator }: AcademicLifecycle
                   <button
                     type="button"
                     onClick={() => onLoadDayInSimulator(day)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#2E342F] hover:border-[#728538] hover:bg-[#728538] text-[11px] font-semibold uppercase tracking-[0.07em] text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#2E342F] hover:border-[#728538] hover:bg-[#728538] text-[11px] font-semibold uppercase tracking-[0.07em] text-white whitespace-nowrap shrink-0 cursor-pointer sc-btn-tactile"
                   >
                     <span>Forecast</span>
-                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                    <ArrowUpRight className="w-3 h-3 sc-arrow-upright" aria-hidden="true" />
                   </button>
-                </div>
+                </motion.div>
               );
             })}
           </div>
-        </section>
+        </motion.section>
       </div>
     </div>
   );
