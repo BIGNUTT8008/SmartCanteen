@@ -95,13 +95,13 @@ export default function App() {
         >
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
             {/* Zone 1: Single-line Brand Wordmark */}
-            <button
-              type="button"
-              onClick={() => setActiveTab('forecaster')}
+            <a
+              href="/"
+              aria-label="SmartCanteen home"
               className="font-display text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer sc-pill-tactile"
             >
               SmartCanteen
-            </button>
+            </a>
 
             {/* Zone 2: Clean Single-Line Navigation */}
             <nav
